@@ -1,0 +1,43 @@
+﻿services:
+  db:
+    image: mariadb:10.11
+    container_name: nextcloud-db
+    restart: always
+    command: --innodb-buffer-pool-size=128M --innodb-log-buffer-size=8M
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - db:/var/lib/mysql
+    networks:
+      - nextcloud-net
+    mem_limit: 512m
+
+  app:
+    image: nextcloud:apache
+    container_name: nextcloud-app
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - nextcloud:/var/www/html
+    environment:
+      - MYSQL_HOST=db
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - PHP_MEMORY_LIMIT=512M
+    networks:
+      - nextcloud-net
+    depends_on:
+      - db
+    mem_limit: 1024m
+
+volumes:
+  db:
+  nextcloud:
+
+networks:
+  nextcloud-net:
